@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro Reboot | Seu Diário de Recuperação</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        gray: { 850: '#1f2937', 900: '#111827', 950: '#0b0f19' },
+                        brand: { DEFAULT: '#3b82f6', success: '#10b981', warning: '#f59e0b', danger: '#ef4444' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-brand selection:text-white">
+
+    <nav class="glass-panel sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <i data-lucide="brain-circuit" class="text-brand w-6 h-6"></i>
+            <h1 class="font-bold text-xl tracking-tight">Neuro Reboot</h1>
+        </div>
+        <button onclick="openResetModal()" class="text-gray-400 hover:text-brand-danger transition-colors flex items-center gap-2 text-sm font-medium">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Resetar Progresso</span>
+        </button>
+    </nav>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-3xl flex flex-col gap-6">
+        
+        <section class="glass-panel rounded-3xl p-8 flex flex-col items-center justify-center text-center relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-brand rounded-full mix-blend-multiply filter blur-3xl opacity-10"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-brand-success rounded-full mix-blend-multiply filter blur-3xl opacity-10"></div>
+
+            <h2 class="text-gray-400 font-medium tracking-widest uppercase text-sm mb-4">Sua Sequência Atual</h2>
+            
+            <div class="relative w-48 h-48 flex items-center justify-center mb-4">
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#1f2937" stroke-width="8" />
+                    <circle id="progressCircle" class="progress-ring__circle" cx="60" cy="60" r="54" fill="none" stroke="#3b82f6" stroke-width="8" stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round" />
+                </svg>
+                <div class="flex flex-col items-center">
+                    <span id="dayCounter" class="text-6xl font-bold text-white tracking-tighter">0</span>
+                    <span class="text-gray-400 text-sm font-medium mt-1">DIAS</span>
+                </div>
+            </div>
+            <p id="goalText" class="text-gray-400 text-sm">Meta atual: <strong class="text-white">90 dias</strong> (Reset Cerebral)</p>
+        </section>
+
+        <section id="checkinSection" class="glass-panel rounded-2xl p-6 border-l-4 border-l-brand-warning transition-all duration-300">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                        <i data-lucide="calendar-check" class="w-5 h-5 text-brand-warning" id="checkinIcon"></i>
+                        Check-in Diário
+                    </h3>
+                    <p id="checkinDesc" class="text-gray-400 text-sm mb-4">Confirme que você se manteve limpo hoje.</p>
+                </div>
+            </div>
+            <button id="btnCheckin" onclick="performCheckin()" class="w-full bg-brand hover:bg-blue-600 text-white font-semibold py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 pulse-glow">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                Estou Limpo Hoje!
+            </button>
+        </section>
+
+        <section class="glass-panel rounded-2xl p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-gray-800 p-2 rounded-lg text-brand-success">
+                    <i data-lucide="activity" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Estado do Cérebro</h3>
+                </div>
+            </div>
+            <div class="bg-gray-900 rounded-xl p-4 border border-gray-800">
+                <h4 id="phaseTitle" class="font-bold text-brand-success mb-2">Fase 1: Sobrevivência</h4>
+                <p id="phaseDesc" class="text-gray-300 text-sm leading-relaxed"></p>
+            </div>
+            <div class="mt-5">
+                <div class="flex justify-between text-xs text-gray-500 font-medium mb-1">
+                    <span>Progresso para o Reboot (90 dias)</span>
+                    <span id="linearProgressText">0%</span>
+                </div>
+                <div class="w-full bg-gray-800 rounded-full h-2">
+                    <div id="linearProgressBar" class="bg-gradient-to-r from-brand to-brand-success h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <section class="glass-panel rounded-2xl p-6">
+                <h3 class="text-sm font-bold text-gray-400 uppercase mb-4 flex items-center gap-2">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Estatísticas
+                </h3>
+                <div class="space-y-4 text-sm">
+                    <div class="flex justify-between border-b border-gray-800 pb-2">
+                        <span class="text-gray-300">Data de Início</span>
+                        <span id="startDateDisplay" class="font-mono text-white">--/--/----</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-800 pb-2">
+                        <span class="text-gray-300">Check-ins</span>
+                        <span id="totalCheckinsDisplay" class="font-mono text-brand font-bold">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-300">Recaídas</span>
+                        <span id="totalRelapsesDisplay" class="font-mono text-brand-danger font-bold">0</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="glass-panel rounded-2xl p-6 border-t-2 border-brand">
+                <h3 class="text-sm font-bold text-gray-400 uppercase mb-4 flex items-center gap-2">
+                    <i data-lucide="zap" class="w-4 h-4 text-brand"></i> Substituição de Hábito
+                </h3>
+                <div class="grid grid-cols-2 gap-2 text-xs text-center">
+                    <div class="bg-gray-800 rounded-lg p-3 text-gray-300 border border-gray-700">
+                        <i data-lucide="figma" class="w-5 h-5 mx-auto mb-1 text-purple-400"></i> Estudar UI
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3 text-gray-300 border border-gray-700">
+                        <i data-lucide="box" class="w-5 h-5 mx-auto mb-1 text-orange-400"></i> Blender 3D
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3 text-gray-300 border border-gray-700">
+                        <i data-lucide="dumbbell" class="w-5 h-5 mx-auto mb-1 text-green-400"></i> Exercício
+                    </div>
+                    <div class="bg-gray-800 rounded-lg p-3 text-gray-300 border border-gray-700">
+                        <i data-lucide="droplets" class="w-5 h-5 mx-auto mb-1 text-blue-400"></i> Água Fria
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="resetModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-gray-900 border border-gray-800 p-6 rounded-2xl max-w-sm w-full transform scale-95 transition-transform duration-300" id="resetModalContent">
+            <div class="w-12 h-12 rounded-full bg-red-500/20 text-brand-danger flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Registrar Recaída?</h3>
+            <p class="text-gray-400 text-sm mb-6">Seu contador voltará a zero, mas seu aprendizado continua.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-medium py-2 rounded-lg transition-colors">Cancelar</button>
+                <button onclick="confirmReset()" class="flex-1 bg-brand-danger hover:bg-red-600 text-white font-medium py-2 rounded-lg transition-colors">Sim, Resetar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
